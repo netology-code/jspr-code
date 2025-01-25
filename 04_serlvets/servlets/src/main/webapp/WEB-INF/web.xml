@@ -3,6 +3,7 @@
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://xmlns.jcp.org/xml/ns/javaee/web-app_4_0.xsd"
          version="4.0">
+
     <response-character-encoding>UTF-8</response-character-encoding>
     <!-- определение servlet'а -->
     <servlet>
@@ -14,7 +15,7 @@
     <!-- mapping - привязка к определённому URL-->
     <servlet-mapping>
         <servlet-name>main</servlet-name>
-        <url-pattern>/</url-pattern>
+        <url-pattern>/api/posts</url-pattern>
     </servlet-mapping>
-</web-app>
 
+</web-app>
