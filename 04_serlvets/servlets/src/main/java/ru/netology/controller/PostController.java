@@ -1,65 +1,48 @@
 
 package ru.netology.controller;
 
-import com.google.gson.Gson;
-import org.springframework.stereotype.Controller;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 import ru.netology.exception.NotFoundException;
 import ru.netology.model.Post;
 import ru.netology.service.PostService;
 
 import javax.servlet.http.HttpServletResponse;
-import java.io.IOException;
-import java.io.Reader;
+import java.util.List;
 
-@Controller
+@RestController
+@RequestMapping("api/posts")
 public class PostController {
-    public static final String APPLICATION_JSON = "application/json";
     private final PostService service;
 
     public PostController(PostService service) {
         this.service = service;
     }
 
-    public void all(HttpServletResponse response) throws IOException {
-        response.setContentType(APPLICATION_JSON);
-        final var data = service.all();
-        final var gson = new Gson();
-        response.getWriter().print(gson.toJson(data));
+    @GetMapping
+    public ResponseEntity<List<Post>> all(HttpServletResponse resp) {
+        return ResponseEntity.ok(service.all());
     }
 
-    public void getById(long id, HttpServletResponse response) throws IOException {
-        response.setContentType(APPLICATION_JSON);
-        final var gson = new Gson();
-        try {
-            final var data = service.getById(id);
-            response.getWriter().print(gson.toJson(data));
-        } catch (NotFoundException | IOException e) {
-            response.setStatus(HttpServletResponse.SC_NOT_FOUND);
-            response.getWriter().print(e.getMessage());
-        }
+    @GetMapping("/{id}")
+    public ResponseEntity<Post> getById(@PathVariable long id) {
+        return ResponseEntity.ok(service.getById(id));
     }
 
-    public void save(Reader body, HttpServletResponse response) throws IOException {
-        response.setContentType(APPLICATION_JSON);
-        final var gson = new Gson();
-        try {
-            final var post = gson.fromJson(body, Post.class);
-            final var data = service.save(post);
-            response.getWriter().print(gson.toJson(data));
-        } catch (NotFoundException e) {
-            response.setStatus(HttpServletResponse.SC_NOT_FOUND);
-            response.getWriter().print(e.getMessage());
-        }
+    @PostMapping
+    public ResponseEntity<Post> save(@RequestBody Post post) {
+        return ResponseEntity.ok(service.save(post));
     }
 
-    public void removeById(long id, HttpServletResponse response) throws IOException {
-        response.setContentType(APPLICATION_JSON);
-        try {
-            service.removeById(id);
-            response.getWriter().print("Пост с id=" + id + " удален");
-        } catch (NotFoundException | IOException e) {
-            response.setStatus(HttpServletResponse.SC_NOT_FOUND);
-            response.getWriter().print(e.getMessage());
-        }
+    @DeleteMapping("/{id}")
+    public ResponseEntity<String> removeById(@PathVariable long id) {
+        service.removeById(id);
+        return ResponseEntity.ok("Пост с id=" + id + " удален");
+    }
+
+    @ExceptionHandler(NotFoundException.class)
+    public ResponseEntity<String> handleNotFound(NotFoundException e) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
     }
 }
