@@ -2,24 +2,38 @@ package ru.netology.repository;
 
 import ru.netology.model.Post;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
 
-// Stub
 public class PostRepository {
-  public List<Post> all() {
-    return Collections.emptyList();
-  }
+    private final ConcurrentHashMap<Long, Post> posts = new ConcurrentHashMap<>();
+    private final AtomicLong counter = new AtomicLong(1);
 
-  public Optional<Post> getById(long id) {
-    return Optional.empty();
-  }
+    public List<Post> all() {
+        return List.copyOf(posts.values());
+    }
 
-  public Post save(Post post) {
-    return post;
-  }
+    public Optional<Post> getById(long id) {
+        return Optional.ofNullable(posts.get(id));
+    }
 
-  public void removeById(long id) {
-  }
+    public Post save(Post post) {
+        if (post.getId() == 0) {
+            long newId = counter.getAndIncrement();
+            post.setId(newId);
+            posts.put(newId, post);
+            return post;
+        }
+        if (posts.containsKey(post.getId())) {
+            posts.put(post.getId(), post);
+            return post;
+        }
+        throw new ru.netology.exception.NotFoundException();
+    }
+
+    public void removeById(long id) {
+        posts.remove(id);
+    }
 }
