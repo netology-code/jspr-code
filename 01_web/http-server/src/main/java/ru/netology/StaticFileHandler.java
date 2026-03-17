@@ -23,11 +23,11 @@ public class StaticFileHandler {
         byte[] content = template.replace("{time}", LocalDateTime.now().toString()).getBytes();
 
         String headers = String.format(
-        "HTTP/1.1 200 OK\r\n" +
-                "Content-Type: %s\r\n" +
-                "Content-Length: %d\r\n" +
-                "Connection: close\r\n" +
-                "\r\n",
+                "HTTP/1.1 200 OK\r\n" +
+                        "Content-Type: %s\r\n" +
+                        "Content-Length: %d\r\n" +
+                        "Connection: close\r\n" +
+                        "\r\n",
                 mimeType, content.length);
         out.write(headers.getBytes());
         out.write(content);
@@ -37,11 +37,11 @@ public class StaticFileHandler {
     private void handleStaticFile(Path filePath, String mimeType, BufferedOutputStream out) throws IOException {
         long length = Files.size(filePath);
         String headers = String.format(
-        "HTTP/1.1 200 OK\r\n" +
-                "Content-Type: %s\r\n" +
-                "Content-Length: %d\r\n" +
-                "Connection: close\r\n" +
-                "\r\n",
+                "HTTP/1.1 200 OK\r\n" +
+                        "Content-Type: %s\r\n" +
+                        "Content-Length: %d\r\n" +
+                        "Connection: close\r\n" +
+                        "\r\n",
                 mimeType, length);
         out.write(headers.getBytes());
         Files.copy(filePath, out);

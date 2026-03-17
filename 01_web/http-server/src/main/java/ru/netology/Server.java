@@ -39,26 +39,26 @@ public class Server {
                 }
             }
         } catch (IOException e) {
-                System.err.println("Не удалось запустить сервер: " + e.getMessage());
-            } finally {
-                stop();
-            }
+            System.err.println("Не удалось запустить сервер: " + e.getMessage());
+        } finally {
+            stop();
         }
+    }
 
-        /**
-         * Остановка сервера
-         */
-        public void stop() {
-            running = false;
-            threadPool.shutdown();
-            try {
-                if (!threadPool.awaitTermination(5, java.util.concurrent.TimeUnit.SECONDS)) {
-                    threadPool.shutdownNow();
-                }
-            } catch (InterruptedException e) {
+    /**
+     * Остановка сервера
+     */
+    public void stop() {
+        running = false;
+        threadPool.shutdown();
+        try {
+            if (!threadPool.awaitTermination(5, java.util.concurrent.TimeUnit.SECONDS)) {
                 threadPool.shutdownNow();
-                Thread.currentThread().interrupt();
             }
-            System.out.println("Сервер остановлен");
+        } catch (InterruptedException e) {
+            threadPool.shutdownNow();
+            Thread.currentThread().interrupt();
         }
+        System.out.println("Сервер остановлен");
+    }
 }
