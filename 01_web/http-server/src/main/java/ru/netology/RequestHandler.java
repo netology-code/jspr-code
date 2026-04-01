@@ -35,24 +35,37 @@ public class RequestHandler implements Runnable {
             return;
         }
 
-        String[] parts = requestLine.split(" ");
-        if (parts.length != 3) {
-            sendErrorResponse(out, 400, "Bad Request");
-            return;
-        }
+        HttpRequest httpRequest = parseHttpRequest(requestLine);
 
-        String path = parts[1];
-        if (!validPaths.contains(path)) {
+        if (!validPaths.contains(httpRequest.getPath())) {
             sendErrorResponse(out, 404, "Not Found");
             return;
         }
 
+        // Теперь можно использовать параметры запроса
+        String lastParam = httpRequest.getQueryParam("last");
+        if (lastParam != null) {
+            System.out.println("Параметр last: " + lastParam);
+        }
+
         try {
-            new StaticFileHandler().handleFileRequest(path, out);
+            new StaticFileHandler().handleFileRequest(httpRequest.getPath(), out);
         } catch (IOException e) {
-            System.err.println("Ошибка при обработке файла " + path + ": " + e.getMessage());
+            System.err.println("Ошибка при обработке файла " + httpRequest.getPath() + ": " + e.getMessage());
             sendErrorResponse(out, 500, "Internal Server Error");
         }
+    }
+
+    private HttpRequest parseHttpRequest(String requestLine) {
+        String[] parts = requestLine.split(" ");
+        if (parts.length != 3) {
+            throw new IllegalArgumentException("Invalid request line: " + requestLine);
+        }
+
+        String method = parts[0];
+        String fullPath = parts[1];
+
+        return new HttpRequest(method, fullPath);
     }
 
     private void sendErrorResponse(BufferedOutputStream out, int statusCode, String reason) throws IOException {
