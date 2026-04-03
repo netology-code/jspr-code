@@ -4,6 +4,7 @@ import ru.netology.exception.NotFoundException;
 import ru.netology.model.Post;
 import ru.netology.repository.PostRepository;
 
+
 import java.util.List;
 
 public class PostService {
@@ -18,7 +19,8 @@ public class PostService {
   }
 
   public Post getById(long id) {
-    return repository.getById(id).orElseThrow(NotFoundException::new);
+    return repository.getById(id)
+            .orElseThrow(() -> new NotFoundException("Post with id " + id + " not found"));
   }
 
   public Post save(Post post) {
@@ -26,7 +28,9 @@ public class PostService {
   }
 
   public void removeById(long id) {
+    if (!repository.getById(id).isPresent()) {
+      throw new NotFoundException("Post with id " + id + " not found");
+    }
     repository.removeById(id);
   }
 }
-
